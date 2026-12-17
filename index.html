@@ -1,0 +1,2275 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+<title>豆制品批发极简出入库与挂账系统 · 手机+电脑双端实时同步演示</title>
+<style>
+  :root {
+    --brand: #059669;
+    --brand-dark: #047857;
+    --brand-light: #ecfdf5;
+    --brand-border: #a7f3d0;
+    --blue: #2563eb;
+    --blue-light: #eff6ff;
+    --amber: #d97706;
+    --amber-light: #fffbeb;
+    --red: #dc2626;
+    --red-light: #fef2f2;
+    --slate-900: #0f172a;
+    --slate-800: #1e293b;
+    --slate-700: #334155;
+    --slate-600: #475569;
+    --slate-500: #64748b;
+    --slate-400: #94a3b8;
+    --slate-200: #e2e8f0;
+    --slate-100: #f1f5f9;
+    --slate-50: #f8fafc;
+  }
+  * { box-sizing: border-box; margin: 0; padding: 0; -webkit-tap-highlight-color: transparent; }
+  body {
+    font-family: "Microsoft YaHei UI", "Microsoft YaHei", "PingFang SC", -apple-system, BlinkMacSystemFont, sans-serif;
+    background: #dfe7ef;
+    color: var(--slate-900);
+    min-height: 100vh;
+    overflow-x: hidden;
+    -webkit-font-smoothing: antialiased;
+  }
+  button, input, select { font-family: inherit; }
+
+  /* 顶部双端演示总控栏（电脑端展示） */
+  .top-showcase-bar {
+    height: 54px;
+    background: linear-gradient(90deg, #0b192c 0%, #132a46 60%, #0f2922 100%);
+    color: #fff;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    padding: 0 22px;
+    border-bottom: 1px solid rgba(255,255,255,0.1);
+    box-shadow: 0 2px 10px rgba(15,23,42,0.16);
+  }
+  .brand-title-wrap {
+    display: flex;
+    align-items: center;
+    gap: 11px;
+  }
+  .brand-logo-box {
+    width: 34px;
+    height: 34px;
+    border-radius: 9px;
+    background: linear-gradient(135deg, #10b981 0%, #047857 100%);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-weight: 900;
+    font-size: 17px;
+    color: #fff;
+    box-shadow: 0 3px 8px rgba(16,185,129,0.35);
+  }
+  .brand-main-text {
+    font-size: 15px;
+    font-weight: 800;
+    letter-spacing: 0.3px;
+  }
+  .brand-sub-pill {
+    font-size: 11.5px;
+    background: rgba(16,185,129,0.2);
+    border: 1px solid rgba(52,211,153,0.45);
+    color: #6ee7b7;
+    padding: 2px 9px;
+    border-radius: 999px;
+    font-weight: 700;
+  }
+  .top-controls {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+  }
+  .role-switch-group {
+    display: flex;
+    align-items: center;
+    background: rgba(255,255,255,0.09);
+    border: 1px solid rgba(255,255,255,0.16);
+    border-radius: 8px;
+    padding: 3px;
+    gap: 3px;
+  }
+  .role-switch-label {
+    font-size: 12px;
+    color: #cbd5e1;
+    padding: 0 7px;
+  }
+  .role-btn {
+    border: none;
+    background: transparent;
+    color: #cbd5e1;
+    font-size: 12px;
+    font-weight: 700;
+    padding: 5px 10px;
+    border-radius: 6px;
+    cursor: pointer;
+    transition: all 0.15s;
+  }
+  .role-btn.active {
+    background: #10b981;
+    color: #ffffff;
+    box-shadow: 0 1px 4px rgba(0,0,0,0.25);
+  }
+  .top-action-btn {
+    border: 1px solid rgba(255,255,255,0.24);
+    background: rgba(255,255,255,0.1);
+    color: #fff;
+    font-size: 12px;
+    font-weight: 700;
+    padding: 6px 12px;
+    border-radius: 7px;
+    cursor: pointer;
+    display: inline-flex;
+    align-items: center;
+    gap: 5px;
+  }
+  .top-action-btn:hover { background: rgba(255,255,255,0.18); }
+
+  /* 手机真机扫码时的顶部端切换条（仅在窄屏显示） */
+  .mobile-only-switcher {
+    display: none;
+    background: #0f172a;
+    color: #fff;
+    padding: 8px 10px;
+    align-items: center;
+    justify-content: space-between;
+    gap: 6px;
+    position: sticky;
+    top: 0;
+    z-index: 90;
+  }
+  .mob-end-tabs {
+    display: flex;
+    background: rgba(255,255,255,0.12);
+    border-radius: 7px;
+    padding: 2px;
+    gap: 2px;
+  }
+  .mob-end-btn {
+    border: none;
+    background: transparent;
+    color: #cbd5e1;
+    font-size: 12px;
+    font-weight: 700;
+    padding: 5px 9px;
+    border-radius: 5px;
+    cursor: pointer;
+  }
+  .mob-end-btn.active {
+    background: #10b981;
+    color: #fff;
+  }
+  .mob-role-sel {
+    background: #1e293b;
+    color: #6ee7b7;
+    border: 1px solid rgba(110,231,183,0.4);
+    border-radius: 6px;
+    padding: 4px 7px;
+    font-size: 12px;
+    font-weight: 700;
+  }
+
+  /* 主工作区：左手机 + 右电脑 */
+  .stage-wrap {
+    max-width: 1500px;
+    margin: 0 auto;
+    padding: 16px 20px;
+    display: flex;
+    gap: 20px;
+    align-items: stretch;
+    height: calc(100vh - 54px);
+    min-height: 820px;
+  }
+
+  /* 左侧手机外壳 */
+  .phone-frame {
+    width: 386px;
+    flex-shrink: 0;
+    background: #111827;
+    border-radius: 36px;
+    padding: 11px;
+    box-shadow: 0 18px 42px rgba(15,23,42,0.28), inset 0 0 0 2px #334155;
+    display: flex;
+    flex-direction: column;
+  }
+  .phone-screen {
+    background: #f3f6f9;
+    border-radius: 26px;
+    flex: 1;
+    display: flex;
+    flex-direction: column;
+    overflow: hidden;
+    position: relative;
+  }
+  .phone-statusbar {
+    background: #065f46;
+    color: #ecfdf5;
+    font-size: 11.5px;
+    font-weight: 700;
+    padding: 7px 16px 4px;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+  }
+  .wx-navbar {
+    background: linear-gradient(135deg, #065f46 0%, #059669 100%);
+    color: #fff;
+    padding: 8px 14px 11px;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+  }
+  .wx-nav-title {
+    font-size: 16px;
+    font-weight: 800;
+    display: flex;
+    align-items: center;
+    gap: 6px;
+  }
+  .wx-user-tag {
+    font-size: 11.5px;
+    background: rgba(255,255,255,0.18);
+    border: 1px solid rgba(255,255,255,0.32);
+    padding: 3px 8px;
+    border-radius: 999px;
+    font-weight: 700;
+    cursor: pointer;
+  }
+  .mp-body {
+    flex: 1;
+    overflow-y: auto;
+    padding: 11px;
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+  }
+  .mp-body::-webkit-scrollbar { width: 4px; }
+  .mp-body::-webkit-scrollbar-thumb { background: #cbd5e1; border-radius: 4px; }
+
+  /* 手机底部 4 大极简导航 */
+  .wx-tabbar {
+    height: 58px;
+    background: #ffffff;
+    border-top: 1px solid var(--slate-200);
+    display: grid;
+    grid-template-columns: repeat(4, 1fr);
+    flex-shrink: 0;
+  }
+  .wx-tab {
+    border: none;
+    background: transparent;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    gap: 2px;
+    color: var(--slate-500);
+    font-size: 11.5px;
+    font-weight: 700;
+    cursor: pointer;
+    position: relative;
+  }
+  .wx-tab svg { width: 20px; height: 20px; }
+  .wx-tab.active { color: var(--brand); font-weight: 800; }
+  .wx-badge {
+    position: absolute;
+    top: 4px;
+    right: 14px;
+    background: var(--red);
+    color: #fff;
+    font-size: 10px;
+    font-weight: 800;
+    padding: 0 5px;
+    border-radius: 999px;
+    line-height: 15px;
+  }
+
+  /* 手机端通用大字极简组件 */
+  .mode-toggle-box {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    background: #e2e8f0;
+    padding: 3px;
+    border-radius: 11px;
+    gap: 4px;
+  }
+  .mode-btn {
+    border: none;
+    padding: 9px 6px;
+    border-radius: 9px;
+    font-size: 14px;
+    font-weight: 800;
+    cursor: pointer;
+    background: transparent;
+    color: var(--slate-700);
+    transition: all 0.15s;
+  }
+  .mode-btn.active-out {
+    background: var(--brand);
+    color: #fff;
+    box-shadow: 0 2px 6px rgba(5,150,105,0.3);
+  }
+  .mode-btn.active-in {
+    background: var(--blue);
+    color: #fff;
+    box-shadow: 0 2px 6px rgba(37,99,235,0.3);
+  }
+
+  .mp-card {
+    background: #ffffff;
+    border-radius: 12px;
+    padding: 11px 12px;
+    box-shadow: 0 1px 4px rgba(15,23,42,0.05);
+    border: 1px solid #e9eef5;
+  }
+  .mp-sec-label {
+    font-size: 12.5px;
+    font-weight: 800;
+    color: var(--slate-700);
+    margin-bottom: 7px;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+  }
+  .cust-chips {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 6px;
+  }
+  .cust-chip {
+    border: 1.5px solid var(--slate-200);
+    background: var(--slate-50);
+    color: var(--slate-800);
+    padding: 6px 9px;
+    border-radius: 8px;
+    font-size: 12.5px;
+    font-weight: 700;
+    cursor: pointer;
+    display: flex;
+    align-items: center;
+    gap: 4px;
+  }
+  .cust-chip.active {
+    border-color: var(--brand);
+    background: var(--brand-light);
+    color: var(--brand-dark);
+  }
+  .cust-debt-hint {
+    margin-top: 7px;
+    font-size: 12px;
+    background: #fffbeb;
+    border: 1px solid #fde68a;
+    color: #92400e;
+    padding: 5px 8px;
+    border-radius: 7px;
+    font-weight: 700;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+  }
+
+  /* 豆制品点选列表（大字3秒点选） */
+  .sku-pick-list {
+    display: flex;
+    flex-direction: column;
+    gap: 7px;
+  }
+  .sku-pick-item {
+    border: 1.5px solid #e2e8f0;
+    border-radius: 10px;
+    padding: 8px 9px;
+    background: #fff;
+    transition: all 0.12s;
+  }
+  .sku-pick-item.selected {
+    border-color: var(--brand);
+    background: #f0fdf4;
+  }
+  .sku-row-top {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+  }
+  .sku-name {
+    font-size: 14.5px;
+    font-weight: 800;
+    color: var(--slate-900);
+  }
+  .sku-stock-tag {
+    font-size: 11.5px;
+    font-weight: 700;
+    color: var(--slate-600);
+    background: var(--slate-100);
+    padding: 2px 7px;
+    border-radius: 6px;
+  }
+  .sku-stock-tag.low {
+    background: #fef2f2;
+    color: #dc2626;
+  }
+  .sku-row-ctrl {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    margin-top: 7px;
+    gap: 6px;
+  }
+  .price-mini-box {
+    display: flex;
+    align-items: center;
+    gap: 3px;
+    font-size: 12px;
+    color: var(--slate-600);
+    font-weight: 700;
+  }
+  .price-input {
+    width: 54px;
+    padding: 3px 5px;
+    border: 1px solid #cbd5e1;
+    border-radius: 6px;
+    font-size: 13px;
+    font-weight: 800;
+    color: var(--brand-dark);
+    text-align: center;
+    background: #fff;
+  }
+  .qty-stepper {
+    display: flex;
+    align-items: center;
+    gap: 4px;
+  }
+  .step-btn {
+    width: 28px;
+    height: 28px;
+    border-radius: 7px;
+    border: 1px solid #cbd5e1;
+    background: #fff;
+    font-size: 16px;
+    font-weight: 800;
+    cursor: pointer;
+    color: var(--slate-800);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+  }
+  .step-btn.plus {
+    background: var(--brand);
+    border-color: var(--brand);
+    color: #fff;
+  }
+  .quick-add-btn {
+    padding: 0 7px;
+    height: 28px;
+    border-radius: 7px;
+    border: 1px solid var(--brand-border);
+    background: #ecfdf5;
+    color: var(--brand-dark);
+    font-size: 12px;
+    font-weight: 800;
+    cursor: pointer;
+  }
+  .qty-input {
+    width: 48px;
+    height: 28px;
+    border: 1.5px solid #cbd5e1;
+    border-radius: 7px;
+    text-align: center;
+    font-size: 14px;
+    font-weight: 800;
+    color: var(--slate-900);
+  }
+
+  .pay-type-grid {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 7px;
+  }
+  .pay-type-btn {
+    border: 1.5px solid var(--slate-200);
+    background: #fff;
+    padding: 9px 8px;
+    border-radius: 9px;
+    font-size: 13px;
+    font-weight: 800;
+    cursor: pointer;
+    text-align: center;
+    color: var(--slate-700);
+  }
+  .pay-type-btn.active-credit {
+    border-color: #d97706;
+    background: #fffbeb;
+    color: #b45309;
+  }
+  .pay-type-btn.active-cash {
+    border-color: var(--brand);
+    background: var(--brand-light);
+    color: var(--brand-dark);
+  }
+
+  .submit-big-btn {
+    width: 100%;
+    border: none;
+    border-radius: 11px;
+    padding: 13px 14px;
+    font-size: 15.5px;
+    font-weight: 900;
+    color: #fff;
+    background: linear-gradient(135deg, #059669 0%, #047857 100%);
+    box-shadow: 0 5px 14px rgba(5,150,105,0.32);
+    cursor: pointer;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 8px;
+  }
+  .submit-big-btn.in-mode {
+    background: linear-gradient(135deg, #2563eb 0%, #1d4ed8 100%);
+    box-shadow: 0 5px 14px rgba(37,99,235,0.3);
+  }
+  .submit-big-btn:active { transform: scale(0.99); }
+
+  /* 右侧电脑端工作台 */
+  .pc-frame {
+    flex: 1;
+    background: #ffffff;
+    border-radius: 18px;
+    box-shadow: 0 12px 32px rgba(15,23,42,0.12);
+    border: 1px solid #cbd5e1;
+    display: flex;
+    flex-direction: column;
+    overflow: hidden;
+    min-width: 0;
+  }
+  .pc-browser-bar {
+    height: 40px;
+    background: #f1f5f9;
+    border-bottom: 1px solid var(--slate-200);
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    padding: 0 16px;
+    flex-shrink: 0;
+  }
+  .browser-dots { display: flex; gap: 6px; align-items: center; }
+  .b-dot { width: 10px; height: 10px; border-radius: 50%; }
+  .browser-url {
+    background: #ffffff;
+    border: 1px solid #cbd5e1;
+    border-radius: 6px;
+    padding: 3px 14px;
+    font-size: 12px;
+    color: var(--slate-600);
+    font-weight: 600;
+  }
+  .sync-live-pill {
+    font-size: 12px;
+    font-weight: 700;
+    color: var(--brand-dark);
+    background: var(--brand-light);
+    border: 1px solid var(--brand-border);
+    padding: 2px 10px;
+    border-radius: 999px;
+  }
+
+  .pc-layout {
+    flex: 1;
+    display: flex;
+    overflow: hidden;
+  }
+  .pc-sidebar {
+    width: 210px;
+    background: #0f172a;
+    color: #e2e8f0;
+    display: flex;
+    flex-direction: column;
+    padding: 16px 10px;
+    flex-shrink: 0;
+    justify-content: space-between;
+  }
+  .pc-side-brand {
+    padding: 0 10px 14px;
+    border-bottom: 1px solid rgba(255,255,255,0.1);
+    margin-bottom: 12px;
+  }
+  .pc-side-title { font-size: 15px; font-weight: 800; color: #fff; }
+  .pc-side-sub { font-size: 11.5px; color: #94a3b8; margin-top: 3px; }
+  .pc-nav-list { display: flex; flex-direction: column; gap: 5px; }
+  .pc-nav-item {
+    border: none;
+    background: transparent;
+    color: #cbd5e1;
+    text-align: left;
+    padding: 10px 12px;
+    border-radius: 9px;
+    font-size: 13.5px;
+    font-weight: 700;
+    cursor: pointer;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    transition: all 0.15s;
+  }
+  .pc-nav-item:hover { background: rgba(255,255,255,0.07); color: #fff; }
+  .pc-nav-item.active {
+    background: var(--brand);
+    color: #ffffff;
+    box-shadow: 0 3px 10px rgba(5,150,105,0.35);
+  }
+  .pc-nav-badge {
+    background: rgba(239,68,68,0.9);
+    color: #fff;
+    font-size: 11px;
+    padding: 1px 7px;
+    border-radius: 999px;
+    font-weight: 800;
+  }
+  .pc-side-footer {
+    background: rgba(255,255,255,0.06);
+    border-radius: 10px;
+    padding: 10px;
+    font-size: 11.5px;
+    color: #94a3b8;
+    line-height: 1.5;
+  }
+
+  .pc-main {
+    flex: 1;
+    background: #f8fafc;
+    overflow-y: auto;
+    padding: 18px 22px;
+    display: flex;
+    flex-direction: column;
+    gap: 16px;
+  }
+  .pc-header-row {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: 10px;
+  }
+  .pc-page-title { font-size: 18px; font-weight: 800; color: var(--slate-900); }
+  .pc-page-sub { font-size: 12.5px; color: var(--slate-500); margin-top: 2px; }
+  .pc-btn-group { display: flex; gap: 8px; }
+  .pc-btn {
+    border: 1px solid #cbd5e1;
+    background: #fff;
+    color: var(--slate-800);
+    padding: 8px 14px;
+    border-radius: 8px;
+    font-size: 13px;
+    font-weight: 700;
+    cursor: pointer;
+    display: inline-flex;
+    align-items: center;
+    gap: 5px;
+  }
+  .pc-btn.primary {
+    background: var(--brand);
+    border-color: var(--brand);
+    color: #fff;
+  }
+  .pc-btn.blue {
+    background: var(--blue);
+    border-color: var(--blue);
+    color: #fff;
+  }
+  .pc-btn.amber {
+    background: #fffbeb;
+    border-color: #fcd34d;
+    color: #b45309;
+  }
+
+  /* 4张经营大字指标卡 */
+  .kpi-grid {
+    display: grid;
+    grid-template-columns: repeat(4, 1fr);
+    gap: 12px;
+  }
+  .kpi-card {
+    background: #fff;
+    border: 1px solid var(--slate-200);
+    border-radius: 12px;
+    padding: 14px 16px;
+    box-shadow: 0 1px 3px rgba(15,23,42,0.03);
+  }
+  .kpi-label { font-size: 12.5px; font-weight: 700; color: var(--slate-500); }
+  .kpi-val { font-size: 23px; font-weight: 900; margin-top: 6px; color: var(--slate-900); }
+  .kpi-val.green { color: var(--brand-dark); }
+  .kpi-val.amber { color: #d97706; }
+  .kpi-val.red { color: #dc2626; }
+  .kpi-foot { font-size: 11.5px; color: var(--slate-500); margin-top: 5px; font-weight: 600; }
+
+  /* 表格面板 */
+  .pc-panel {
+    background: #ffffff;
+    border: 1px solid var(--slate-200);
+    border-radius: 12px;
+    overflow: hidden;
+    box-shadow: 0 1px 3px rgba(15,23,42,0.03);
+  }
+  .pc-panel-head {
+    padding: 12px 16px;
+    border-bottom: 1px solid var(--slate-200);
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    background: #fcfdfe;
+  }
+  .pc-panel-title { font-size: 14.5px; font-weight: 800; color: var(--slate-800); }
+  table.data-table {
+    width: 100%;
+    border-collapse: collapse;
+    font-size: 13px;
+  }
+  table.data-table th {
+    background: #f8fafc;
+    color: var(--slate-600);
+    font-weight: 800;
+    text-align: left;
+    padding: 10px 14px;
+    border-bottom: 1px solid var(--slate-200);
+    white-space: nowrap;
+  }
+  table.data-table td {
+    padding: 10px 14px;
+    border-bottom: 1px solid #f1f5f9;
+    color: var(--slate-800);
+    font-weight: 600;
+    vertical-align: middle;
+  }
+  table.data-table tr:hover td { background: #f8fafc; }
+  .tag {
+    display: inline-block;
+    padding: 2px 8px;
+    border-radius: 6px;
+    font-size: 11.5px;
+    font-weight: 800;
+  }
+  .tag-green { background: #ecfdf5; color: #047857; border: 1px solid #a7f3d0; }
+  .tag-amber { background: #fffbeb; color: #b45309; border: 1px solid #fde68a; }
+  .tag-blue { background: #eff6ff; color: #1d4ed8; border: 1px solid #bfdbfe; }
+  .tag-red { background: #fef2f2; color: #dc2626; border: 1px solid #fecaca; }
+  .tag-slate { background: #f1f5f9; color: #475569; }
+
+  .table-link-btn {
+    border: 1px solid #cbd5e1;
+    background: #fff;
+    color: var(--slate-800);
+    padding: 4px 9px;
+    border-radius: 6px;
+    font-size: 12px;
+    font-weight: 700;
+    cursor: pointer;
+    margin-right: 4px;
+  }
+  .table-link-btn.green {
+    border-color: var(--brand-border);
+    background: var(--brand-light);
+    color: var(--brand-dark);
+  }
+  .table-link-btn.amber {
+    border-color: #fde68a;
+    background: #fffbeb;
+    color: #b45309;
+  }
+
+  /* 权限隔离遮罩条 */
+  .lock-banner {
+    background: #fffbeb;
+    border: 1px dashed #f59e0b;
+    color: #92400e;
+    padding: 9px 12px;
+    border-radius: 9px;
+    font-size: 12.5px;
+    font-weight: 700;
+  }
+
+  /* 弹窗与 58mm 热敏送货小票样式 */
+  .modal-mask {
+    position: fixed;
+    inset: 0;
+    background: rgba(15,23,42,0.58);
+    display: none;
+    align-items: center;
+    justify-content: center;
+    z-index: 200;
+    padding: 16px;
+  }
+  .modal-mask.open { display: flex; }
+  .modal-box {
+    background: #fff;
+    border-radius: 16px;
+    width: 100%;
+    max-width: 430px;
+    max-height: 90vh;
+    overflow-y: auto;
+    box-shadow: 0 22px 50px rgba(15,23,42,0.35);
+    padding: 18px;
+  }
+  .modal-head {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    margin-bottom: 12px;
+  }
+  .modal-title { font-size: 16px; font-weight: 900; color: var(--slate-900); }
+  .modal-close {
+    border: none;
+    background: var(--slate-100);
+    width: 28px;
+    height: 28px;
+    border-radius: 50%;
+    font-size: 16px;
+    font-weight: 800;
+    cursor: pointer;
+    color: var(--slate-600);
+  }
+
+  /* 逼真 58mm 热敏小票纸 */
+  .receipt-paper {
+    background: #fffef9;
+    border: 1px solid #d6d3d1;
+    border-top: 5px solid var(--slate-800);
+    border-radius: 4px;
+    padding: 15px 16px;
+    font-family: "Microsoft YaHei", monospace;
+    color: #111827;
+    box-shadow: inset 0 0 0 1px #f5f5f4, 0 6px 16px rgba(0,0,0,0.08);
+  }
+  .rc-shop { text-align: center; font-size: 16px; font-weight: 900; letter-spacing: 0.5px; }
+  .rc-sub { text-align: center; font-size: 12px; font-weight: 700; color: #4b5563; margin-top: 2px; }
+  .rc-dash { border-top: 1.5px dashed #9ca3af; margin: 9px 0; }
+  .rc-meta { font-size: 12px; line-height: 1.65; font-weight: 600; }
+  .rc-table { width: 100%; font-size: 12.5px; border-collapse: collapse; }
+  .rc-table th { text-align: left; padding-bottom: 4px; border-bottom: 1px dashed #9ca3af; font-weight: 800; }
+  .rc-table td { padding: 5px 0; font-weight: 700; }
+  .rc-total-row { display: flex; justify-content: space-between; font-size: 15px; font-weight: 900; margin-top: 4px; }
+  .rc-debt-box {
+    margin-top: 8px;
+    background: #fef3c7;
+    border: 1px solid #f59e0b;
+    padding: 6px 9px;
+    border-radius: 5px;
+    font-size: 12px;
+    font-weight: 800;
+    color: #92400e;
+  }
+
+  .form-group { margin-bottom: 11px; }
+  .form-label { display: block; font-size: 12.5px; font-weight: 800; color: var(--slate-700); margin-bottom: 5px; }
+  .form-control {
+    width: 100%;
+    padding: 9px 11px;
+    border: 1.5px solid #cbd5e1;
+    border-radius: 8px;
+    font-size: 14px;
+    font-weight: 700;
+  }
+
+  /* Toast 提示 */
+  .toast {
+    position: fixed;
+    top: 68px;
+    left: 50%;
+    transform: translateX(-50%) translateY(-16px);
+    background: #064e3b;
+    color: #ecfdf5;
+    border: 1px solid #34d399;
+    padding: 10px 18px;
+    border-radius: 999px;
+    font-size: 13.5px;
+    font-weight: 800;
+    box-shadow: 0 10px 25px rgba(0,0,0,0.25);
+    opacity: 0;
+    pointer-events: none;
+    transition: all 0.22s;
+    z-index: 300;
+    white-space: nowrap;
+  }
+  .toast.show { opacity: 1; transform: translateX(-50%) translateY(0); }
+
+  /* 手机扫码自适应模式（<= 980px 全屏原生体验，无横向滚动） */
+  @media (max-width: 980px) {
+    body { background: #f3f6f9; }
+    .top-showcase-bar { display: none; }
+    .mobile-only-switcher { display: flex; }
+    .stage-wrap {
+      padding: 0;
+      height: calc(100vh - 44px);
+      min-height: 0;
+      display: block;
+    }
+    .phone-frame {
+      width: 100%;
+      height: 100%;
+      border-radius: 0;
+      padding: 0;
+      background: transparent;
+      box-shadow: none;
+    }
+    .phone-screen { border-radius: 0; height: 100%; }
+    .phone-statusbar { display: none; }
+    .pc-frame {
+      display: none;
+      width: 100%;
+      height: 100%;
+      border-radius: 0;
+      border: none;
+    }
+    .pc-browser-bar { display: none; }
+    .pc-layout { flex-direction: column; }
+    .pc-sidebar {
+      width: 100%;
+      padding: 8px;
+      flex-direction: row;
+      overflow-x: auto;
+    }
+    .pc-side-brand, .pc-side-footer { display: none; }
+    .pc-nav-list { flex-direction: row; gap: 6px; width: max-content; }
+    .pc-nav-item { padding: 7px 10px; font-size: 12px; white-space: nowrap; }
+    .pc-main { padding: 12px; }
+    .kpi-grid { grid-template-columns: 1fr 1fr; gap: 8px; }
+    .kpi-val { font-size: 18px; }
+    body.mob-view-pc .phone-frame { display: none; }
+    body.mob-view-pc .pc-frame { display: flex; }
+    .toast { white-space: normal; max-width: 90vw; text-align: center; top: 54px; }
+  }
+
+  @media print {
+    body * { visibility: hidden; }
+    #modalMask, #modalMask * { visibility: visible; }
+    #modalMask { position: absolute; inset: 0; background: #fff; align-items: flex-start; }
+    .no-print { display: none !important; }
+  }
+</style>
+</head>
+<body>
+
+<!-- 电脑端双屏展示顶栏 -->
+<header class="top-showcase-bar">
+  <div class="brand-title-wrap">
+    <div class="brand-logo-box">豆</div>
+    <div>
+      <div style="display:flex;align-items:center;gap:8px;">
+        <span class="brand-main-text">豆制品批发极简出入库与挂账系统</span>
+        <span class="brand-sub-pill">手机 + 电脑双端实时同步 · 多人录入协同</span>
+      </div>
+    </div>
+  </div>
+  <div class="top-controls">
+    <div class="role-switch-group">
+      <span class="role-switch-label">当前录入人切换：</span>
+      <button class="role-btn active" onclick="switchRole('boss')" id="topRole_boss">王老板（看总账）</button>
+      <button class="role-btn" onclick="switchRole('clerk')" id="topRole_clerk">伙计·小李（档口录单）</button>
+      <button class="role-btn" onclick="switchRole('driver')" id="topRole_driver">师傅·老张（送货打票）</button>
+    </div>
+    <button class="top-action-btn" onclick="openPcQuickOrder('out')">+ 电脑快速开单</button>
+    <button class="top-action-btn" onclick="exportExcelCsv()">导出 Excel 台账</button>
+  </div>
+</header>
+
+<!-- 手机扫码真机预览时的紧凑切换栏 -->
+<div class="mobile-only-switcher">
+  <div class="mob-end-tabs">
+    <button class="mob-end-btn active" id="mobBtnPhone" onclick="setMobEnd('phone')">手机录单端</button>
+    <button class="mob-end-btn" id="mobBtnPc" onclick="setMobEnd('pc')">切看电脑后台</button>
+  </div>
+  <select class="mob-role-sel" id="mobRoleSelect" onchange="switchRole(this.value)">
+    <option value="boss">身份：王老板（总账）</option>
+    <option value="clerk">身份：伙计·小李</option>
+    <option value="driver">身份：送货·老张</option>
+  </select>
+</div>
+
+<!-- 双端同屏主舞台 -->
+<main class="stage-wrap">
+
+  <!-- 左侧：手机微信极简端 -->
+  <section class="phone-frame">
+    <div class="phone-screen">
+      <div class="phone-statusbar">
+        <span>06:38 早市批发</span>
+        <span>5G · 云端已同步</span>
+      </div>
+      <div class="wx-navbar">
+        <div class="wx-nav-title">
+          <span>豆福记 · 出入库记账</span>
+        </div>
+        <div class="wx-user-tag" id="mpRoleBadge" onclick="cycleRole()" title="点击切换录入员工">王老板（总账）↻</div>
+      </div>
+
+      <!-- 手机主体动态区 -->
+      <div class="mp-body" id="mpBody"></div>
+
+      <!-- 手机底部 4 大极简栏 -->
+      <nav class="wx-tabbar">
+        <button class="wx-tab active" id="mpTab_entry" onclick="switchMpTab('entry')">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><path d="M12 5v14M5 12h14"/><rect x="3" y="3" width="18" height="18" rx="4"/></svg>
+          <span>极速记账</span>
+        </button>
+        <button class="wx-tab" id="mpTab_stock" onclick="switchMpTab('stock')">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><path d="M21 16V8a2 2 0 0 0-1-1.73l-7-4a2 2 0 0 0-2 0l-7 4A2 2 0 0 0 3 8v8a2 2 0 0 0 1 1.73l7 4a2 2 0 0 0 2 0l7-4A2 2 0 0 0 21 16z"/><polyline points="3.27 6.96 12 12.01 20.73 6.96"/><line x1="12" y1="22.08" x2="12" y2="12"/></svg>
+          <span>库存余量</span>
+          <span class="wx-badge" id="mpLowBadge" style="display:none;">1</span>
+        </button>
+        <button class="wx-tab" id="mpTab_credit" onclick="switchMpTab('credit')">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M23 21v-2a4 4 0 0 0-3-3.87"/><path d="M16 3.13a4 4 0 0 1 0 7.75"/></svg>
+          <span>老客挂账</span>
+          <span class="wx-badge" id="mpDebtCountBadge">4</span>
+        </button>
+        <button class="wx-tab" id="mpTab_stat" onclick="switchMpTab('stat')">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><line x1="18" y1="20" x2="18" y2="10"/><line x1="12" y1="20" x2="12" y2="4"/><line x1="6" y1="20" x2="6" y2="14"/></svg>
+          <span>统计汇总</span>
+        </button>
+      </nav>
+    </div>
+  </section>
+
+  <!-- 右侧：电脑 Web 管理与打单后台 -->
+  <section class="pc-frame">
+    <div class="pc-browser-bar">
+      <div class="browser-dots">
+        <span class="b-dot" style="background:#ef4444;"></span>
+        <span class="b-dot" style="background:#f59e0b;"></span>
+        <span class="b-dot" style="background:#10b981;"></span>
+        <span style="font-size:12px;font-weight:800;color:#334155;margin-left:8px;">电脑端管理与打单工作台</span>
+      </div>
+      <div class="browser-url">https://doufu.档口记账云.cn/admin （手机录单 · 电脑0延迟自动同步）</div>
+      <span class="sync-live-pill" id="pcRoleIndicator">当前登录：王老板（全权限）</span>
+    </div>
+
+    <div class="pc-layout">
+      <aside class="pc-sidebar">
+        <div>
+          <div class="pc-side-brand">
+            <div class="pc-side-title">豆福记豆制品批发</div>
+            <div class="pc-side-sub">出入库 · 老客挂账 · 打单系统</div>
+          </div>
+          <div class="pc-nav-list">
+            <button class="pc-nav-item active" id="pcNav_dashboard" onclick="switchPcNav('dashboard')">
+              <span>1. 库存与今日看板</span>
+            </button>
+            <button class="pc-nav-item" id="pcNav_orders" onclick="switchPcNav('orders')">
+              <span>2. 出入库流水打单</span>
+              <span class="pc-nav-badge" id="pcOrderCountBadge" style="background:#059669;">8</span>
+            </button>
+            <button class="pc-nav-item" id="pcNav_credit" onclick="switchPcNav('credit')">
+              <span>3. 老客户挂账对账</span>
+              <span class="pc-nav-badge" id="pcDebtNavBadge">4户欠</span>
+            </button>
+            <button class="pc-nav-item" id="pcNav_staff" onclick="switchPcNav('staff')">
+              <span>4. 多人账号与打印</span>
+            </button>
+          </div>
+        </div>
+        <div class="pc-side-footer">
+          <div style="color:#6ee7b7;font-weight:800;margin-bottom:3px;">● 打印机已就绪</div>
+          <div>电脑热敏/针式打印机：在线</div>
+          <div>手机蓝牙58mm小票机：已配对</div>
+        </div>
+      </aside>
+
+      <div class="pc-main" id="pcMain"></div>
+    </div>
+  </section>
+
+</main>
+
+<!-- 通用弹窗（送货小票打印预览 / 客户收款销账 / 电脑端开单） -->
+<div class="modal-mask" id="modalMask">
+  <div class="modal-box" id="modalBox"></div>
+</div>
+
+<!-- 顶部轻提示 -->
+<div class="toast" id="toast"></div>
+
+<script>
+  // 全局共享实时业务数据（手机端与电脑端 0 延迟共用同一状态源）
+  const ROLES = {
+    boss:   { id: 'boss',   name: '王老板', label: '王老板（总账）', canSeeProfit: true,  title: '档口负责人 · 全部总账/利润/抹零销账权限' },
+    clerk:  { id: 'clerk',  name: '伙计·小李', label: '伙计·小李',   canSeeProfit: false, title: '档口库管员 · 仅录出入库与打小票（隐藏总账金额）' },
+    driver: { id: 'driver', name: '师傅·老张', label: '送货·老张',   canSeeProfit: false, title: '送货司机 · 随车手机开单、蓝牙打送货票、代收货款' }
+  };
+
+  const state = {
+    role: 'boss',
+    mpTab: 'entry',
+    pcNav: 'dashboard',
+    entryMode: 'out', // 'out' 卖出出库 | 'in' 生产/进货入库
+    selectedCustId: 'c1',
+    payType: 'credit', // 'credit' 挂账欠款 | 'cash' 现结已付
+    statRange: 'today',
+    orderFilter: 'all',
+    draftQty: { s1: 3, s3: 20 }, // 默认预选两项方便老板打开一眼看懂并直接点“确认出库打小票”！
+    draftPrice: {},
+
+    skus: [
+      { id: 's1', name: '老豆腐（卤水）', unit: '板', spec: '约28斤/板', price: 42.0, cost: 29.0, stock: 36, todayIn: 80,  todayOut: 44, warn: 10 },
+      { id: 's2', name: '嫩水豆腐（内酯）', unit: '筐', spec: '20盒/筐',   price: 26.0, cost: 17.5, stock: 22, todayIn: 50,  todayOut: 28, warn: 8 },
+      { id: 's3', name: '鲜千张（百叶）', unit: '斤', spec: '当日鲜压',  price: 4.8,  cost: 3.3,  stock: 185, todayIn: 420, todayOut: 235, warn: 40 },
+      { id: 's4', name: '手工油豆皮',     unit: '斤', spec: '头层甜皮',  price: 7.5,  cost: 5.2,  stock: 92,  todayIn: 200, todayOut: 108, warn: 25 },
+      { id: 's5', name: '五香豆干',       unit: '斤', spec: '卤制散称',  price: 5.5,  cost: 3.8,  stock: 140, todayIn: 260, todayOut: 120, warn: 30 },
+      { id: 's6', name: '头道干腐竹',     unit: '件', spec: '10斤/件',   price: 98.0, cost: 74.0, stock: 8,   todayIn: 15,  todayOut: 7,   warn: 10 }
+    ],
+
+    customers: [
+      { id: 'c1', name: '王记川菜馆',     tag: '月结老客', phone: '138****6621', debt: 1680.0, special: { s1: 40.0, s3: 4.5 }, lastDate: '今日 06:10' },
+      { id: 'c2', name: '二中教工食堂',   tag: '月结大客', phone: '139****0815', debt: 3120.0, special: { s1: 40.0, s4: 7.2 }, lastDate: '今日 05:45' },
+      { id: 'c3', name: '城南生鲜超市',   tag: '周结客户', phone: '136****9302', debt: 2450.0, special: { s2: 25.0, s5: 5.2 }, lastDate: '昨日 06:30' },
+      { id: 'c4', name: '农贸刘姐豆坊',   tag: '熟客批拿', phone: '135****4419', debt: 360.0,  special: { s3: 4.6 },          lastDate: '今日 06:22' },
+      { id: 'c5', name: '档口散客现拿',   tag: '现结零售', phone: '-',          debt: 0.0,    special: {},                   lastDate: '今日 06:30' }
+    ],
+
+    orders: [
+      { id: 'DF-261217-08', time: '06:30', type: 'out', custId: 'c5', custName: '档口散客现拿', items: '老豆腐 2板、五香豆干 15斤', amount: 166.5, payType: 'cash', operator: '伙计·小李', note: '微信扫码现结' },
+      { id: 'DF-261217-07', time: '06:22', type: 'out', custId: 'c4', custName: '农贸刘姐豆坊', items: '鲜千张 60斤、嫩水豆腐 4筐', amount: 380.0, payType: 'credit', operator: '伙计·小李', note: '拿货挂账' },
+      { id: 'DF-261217-06', time: '06:10', type: 'out', custId: 'c1', custName: '王记川菜馆',   items: '老豆腐 4板、手工油豆皮 20斤', amount: 310.0, payType: 'credit', operator: '师傅·老张', note: '早班送货上门已签收' },
+      { id: 'DF-261217-05', time: '05:45', type: 'out', custId: 'c2', custName: '二中教工食堂', items: '老豆腐 12板、鲜千张 80斤、五香豆干 40斤', amount: 1084.0, payType: 'credit', operator: '师傅·老张', note: '食堂后厨验收联单' },
+      { id: 'DF-261217-04', time: '05:20', type: 'out', custId: 'c3', custName: '城南生鲜超市', items: '嫩水豆腐 15筐、头道干腐竹 3件', amount: 669.0, payType: 'cash', operator: '王老板', note: '对公微信已收清' },
+      { id: 'DF-261217-03', time: '04:50', type: 'in',  custId: '-',  custName: '早班作坊出锅入库', items: '老豆腐 +80板、嫩水豆腐 +50筐、鲜千张 +420斤', amount: 0, payType: 'in', operator: '伙计·小李', note: '凌晨头锅生产点收入库' },
+      { id: 'DF-261217-02', time: '04:35', type: 'in',  custId: '-',  custName: '豆制品加工车间', items: '手工油豆皮 +200斤、五香豆干 +260斤', amount: 0, payType: 'in', operator: '王老板', note: '早班入库登记' }
+    ],
+
+    repaymentsToday: 500.0 // 今日已收回老欠款
+  };
+
+  function fmtMoney(n) {
+    return Number(n || 0).toLocaleString('zh-CN', { minimumFractionDigits: 2, maximumFractionDigits: 2 });
+  }
+
+  function getSkuPriceForCust(skuId, custId) {
+    if (state.draftPrice[skuId] !== undefined) return Number(state.draftPrice[skuId]);
+    const sku = state.skus.find(s => s.id === skuId);
+    const cust = state.customers.find(c => c.id === custId);
+    if (state.entryMode === 'out' && cust && cust.special && cust.special[skuId] !== undefined) {
+      return cust.special[skuId];
+    }
+    return sku ? sku.price : 0;
+  }
+
+  function showToast(msg) {
+    const el = document.getElementById('toast');
+    el.textContent = msg;
+    el.classList.add('show');
+    clearTimeout(window.__toastTimer);
+    window.__toastTimer = setTimeout(() => el.classList.remove('show'), 2600);
+  }
+
+  function switchRole(roleId) {
+    state.role = roleId;
+    ['boss', 'clerk', 'driver'].forEach(r => {
+      const btn = document.getElementById('topRole_' + r);
+      if (btn) btn.classList.toggle('active', r === roleId);
+    });
+    const sel = document.getElementById('mobRoleSelect');
+    if (sel) sel.value = roleId;
+    document.getElementById('mpRoleBadge').textContent = ROLES[roleId].label + ' ↻';
+    document.getElementById('pcRoleIndicator').textContent = '当前登录：' + ROLES[roleId].label;
+    renderAll();
+    showToast('已切换录入身份为：' + ROLES[roleId].label);
+  }
+
+  function cycleRole() {
+    const order = ['boss', 'clerk', 'driver'];
+    const next = order[(order.indexOf(state.role) + 1) % order.length];
+    switchRole(next);
+  }
+
+  function setMobEnd(end) {
+    document.body.classList.toggle('mob-view-pc', end === 'pc');
+    document.getElementById('mobBtnPhone').classList.toggle('active', end === 'phone');
+    document.getElementById('mobBtnPc').classList.toggle('active', end === 'pc');
+  }
+
+  function switchMpTab(tab) {
+    state.mpTab = tab;
+    ['entry', 'stock', 'credit', 'stat'].forEach(t => {
+      document.getElementById('mpTab_' + t).classList.toggle('active', t === tab);
+    });
+    renderMobile();
+  }
+
+  function switchPcNav(nav) {
+    state.pcNav = nav;
+    ['dashboard', 'orders', 'credit', 'staff'].forEach(n => {
+      document.getElementById('pcNav_' + n).classList.toggle('active', n === nav);
+    });
+    renderPc();
+  }
+
+  function calcStats() {
+    let todaySales = 0, todayCash = 0, todayCredit = 0, todayOutCount = 0, todayInCount = 0;
+    state.orders.forEach(o => {
+      if (o.type === 'out') {
+        todaySales += o.amount;
+        todayOutCount++;
+        if (o.payType === 'cash') todayCash += o.amount;
+        else todayCredit += o.amount;
+      } else {
+        todayInCount++;
+      }
+    });
+    const totalDebt = state.customers.reduce((s, c) => s + c.debt, 0);
+    const debtCustCount = state.customers.filter(c => c.debt > 0).length;
+    const lowSkus = state.skus.filter(s => s.stock <= s.warn);
+    return { todaySales, todayCash, todayCredit, todayOutCount, todayInCount, totalDebt, debtCustCount, lowSkus };
+  }
+
+  // ==================== 手机端渲染 ====================
+  function renderMobile() {
+    const box = document.getElementById('mpBody');
+    const st = calcStats();
+    const lowBadge = document.getElementById('mpLowBadge');
+    if (st.lowSkus.length > 0) {
+      lowBadge.style.display = 'inline-block';
+      lowBadge.textContent = st.lowSkus.length;
+    } else {
+      lowBadge.style.display = 'none';
+    }
+    document.getElementById('mpDebtCountBadge').textContent = st.debtCustCount;
+
+    if (state.mpTab === 'entry') {
+      renderMpEntry(box);
+    } else if (state.mpTab === 'stock') {
+      renderMpStock(box);
+    } else if (state.mpTab === 'credit') {
+      renderMpCredit(box);
+    } else {
+      renderMpStat(box, st);
+    }
+  }
+
+  function renderMpEntry(box) {
+    const isOut = state.entryMode === 'out';
+    const cust = state.customers.find(c => c.id === state.selectedCustId) || state.customers[0];
+
+    let totalAmt = 0;
+    let totalPieces = 0;
+    state.skus.forEach(s => {
+      const q = Number(state.draftQty[s.id] || 0);
+      if (q > 0) {
+        totalPieces++;
+        totalAmt += q * getSkuPriceForCust(s.id, cust.id);
+      }
+    });
+
+    const custHtml = isOut ? `
+      <div class="mp-card">
+        <div class="mp-sec-label">
+          <span>1. 点选拿货客户（自动带出老客专属价）</span>
+          <span style="color:var(--brand);font-size:11.5px;cursor:pointer;" onclick="promptAddCustomer()">+ 新客户</span>
+        </div>
+        <div class="cust-chips">
+          ${state.customers.map(c => `
+            <button class="cust-chip ${c.id === cust.id ? 'active' : ''}" onclick="selectCust('${c.id}')">
+              <span>${c.name}</span>
+            </button>
+          `).join('')}
+        </div>
+        ${cust.debt > 0 ? `
+          <div class="cust-debt-hint">
+            <span>该户历史未结挂账：<strong>${fmtMoney(cust.debt)} 元</strong></span>
+            <span style="text-decoration:underline;cursor:pointer;" onclick="switchMpTab('credit')">去对账</span>
+          </div>
+        ` : `<div style="margin-top:6px;font-size:11.5px;color:#059669;font-weight:700;">当前无历史欠款 · ${cust.tag}</div>`}
+      </div>
+    ` : `
+      <div class="mp-card" style="background:#eff6ff;border-color:#bfdbfe;">
+        <div style="font-size:13px;font-weight:800;color:#1e40af;">生产出锅 / 采购入库模式</div>
+        <div style="font-size:11.5px;color:#3b82f6;margin-top:2px;">点选下方豆制品填入今日新出锅或进货数量，库存实时自动累加，并记录录入人（${ROLES[state.role].name}）。</div>
+      </div>
+    `;
+
+    const skuHtml = state.skus.map(s => {
+      const q = Number(state.draftQty[s.id] || 0);
+      const unitPrice = getSkuPriceForCust(s.id, cust.id);
+      const isSpecial = isOut && cust.special && cust.special[s.id] !== undefined && state.draftPrice[s.id] === undefined;
+      const isLow = s.stock <= s.warn;
+      return `
+        <div class="sku-pick-item ${q > 0 ? 'selected' : ''}">
+          <div class="sku-row-top">
+            <div>
+              <span class="sku-name">${s.name}</span>
+              ${isSpecial ? `<span class="tag tag-amber" style="margin-left:4px;padding:1px 5px;font-size:10.5px;">老客价</span>` : ''}
+            </div>
+            <span class="sku-stock-tag ${isLow ? 'low' : ''}">余 ${s.stock} ${s.unit}${isLow ? ' · 偏低' : ''}</span>
+          </div>
+          <div class="sku-row-ctrl">
+            ${isOut ? `
+              <div class="price-mini-box">
+                <input type="number" step="0.1" class="price-input" value="${unitPrice}" onchange="setDraftPrice('${s.id}', this.value)" />
+                <span>元/${s.unit}</span>
+              </div>
+            ` : `<div class="price-mini-box"><span>计量单位：按 <strong>${s.unit}</strong>（${s.spec}）</span></div>`}
+            <div class="qty-stepper">
+              <button class="step-btn" onclick="addDraftQty('${s.id}', -1)">-</button>
+              <input type="number" class="qty-input" value="${q || ''}" placeholder="0" oninput="setDraftQty('${s.id}', this.value)" />
+              <button class="step-btn plus" onclick="addDraftQty('${s.id}', 1)">+</button>
+              <button class="quick-add-btn" onclick="addDraftQty('${s.id}', ${s.unit === '斤' ? 10 : 5})">+${s.unit === '斤' ? 10 : 5}${s.unit}</button>
+            </div>
+          </div>
+        </div>
+      `;
+    }).join('');
+
+    const settleHtml = isOut ? `
+      <div class="mp-card">
+        <div class="mp-sec-label">
+          <span>3. 结算方式（本次合计：<strong style="color:#dc2626;font-size:15px;">${fmtMoney(totalAmt)} 元</strong>）</span>
+        </div>
+        <div class="pay-type-grid">
+          <button class="pay-type-btn ${state.payType === 'credit' ? 'active-credit' : ''}" onclick="setPayType('credit')">
+            挂账（记入客户欠款）
+          </button>
+          <button class="pay-type-btn ${state.payType === 'cash' ? 'active-cash' : ''}" onclick="setPayType('cash')">
+            现结（微信/现金已收）
+          </button>
+        </div>
+      </div>
+      <button class="submit-big-btn" onclick="submitMobileOrder()">
+        <span>确认出库 · 并打印送货小票（已选 ${totalPieces} 项）</span>
+      </button>
+    ` : `
+      <button class="submit-big-btn in-mode" onclick="submitMobileOrder()">
+        <span>确认入库 · 实时增加库存（已选 ${totalPieces} 项）</span>
+      </button>
+    `;
+
+    box.innerHTML = `
+      <div class="mode-toggle-box">
+        <button class="mode-btn ${isOut ? 'active-out' : ''}" onclick="setEntryMode('out')">卖出出库（开单打票）</button>
+        <button class="mode-btn ${!isOut ? 'active-in' : ''}" onclick="setEntryMode('in')">生产 / 进货入库</button>
+      </div>
+      ${custHtml}
+      <div class="mp-card">
+        <div class="mp-sec-label">
+          <span>${isOut ? '2. 点选出库豆制品（支持多品同开）' : '点选入库豆制品与数量'}</span>
+          <span style="color:var(--slate-500);font-size:11.5px;cursor:pointer;" onclick="clearDraft()">清空重选</span>
+        </div>
+        <div class="sku-pick-list">${skuHtml}</div>
+      </div>
+      ${settleHtml}
+    `;
+  }
+
+  function renderMpStock(box) {
+    box.innerHTML = `
+      <div class="mp-card" style="background:linear-gradient(135deg,#065f46,#059669);color:#fff;">
+        <div style="display:flex;justify-content:space-between;align-items:center;">
+          <div>
+            <div style="font-size:12px;opacity:0.88;">档口实时在库品类</div>
+            <div style="font-size:21px;font-weight:900;margin-top:3px;">${state.skus.length} 大主力豆制品</div>
+          </div>
+          <button style="border:1px solid rgba(255,255,255,0.4);background:rgba(255,255,255,0.16);color:#fff;padding:7px 11px;border-radius:8px;font-size:12.5px;font-weight:800;cursor:pointer;" onclick="setEntryMode('in');switchMpTab('entry')">+ 去录新出锅入库</button>
+        </div>
+      </div>
+      ${state.skus.map(s => {
+        const isLow = s.stock <= s.warn;
+        return `
+          <div class="mp-card">
+            <div style="display:flex;justify-content:space-between;align-items:center;">
+              <div>
+                <div style="font-size:15px;font-weight:800;">${s.name}</div>
+                <div style="font-size:11.5px;color:var(--slate-500);margin-top:2px;">规格：${s.spec} · 默认批发 ${s.price} 元/${s.unit}</div>
+              </div>
+              <div style="text-align:right;">
+                <div style="font-size:18px;font-weight:900;color:${isLow ? '#dc2626' : '#047857'};">${s.stock} ${s.unit}</div>
+                ${isLow ? `<span class="tag tag-red">余量偏低</span>` : `<span class="tag tag-green">库存充足</span>`}
+              </div>
+            </div>
+            <div style="display:flex;justify-content:space-between;align-items:center;margin-top:9px;padding-top:8px;border-top:1px dashed #e2e8f0;font-size:12px;color:var(--slate-600);font-weight:700;">
+              <span>今日入库：+${s.todayIn}${s.unit} · 已出：-${s.todayOut}${s.unit}</span>
+              <button class="table-link-btn green" onclick="quickStockIn('${s.id}')">+ 补入库</button>
+            </div>
+          </div>
+        `;
+      }).join('')}
+    `;
+  }
+
+  function renderMpCredit(box) {
+    const totalDebt = state.customers.reduce((s, c) => s + c.debt, 0);
+    const list = [...state.customers].filter(c => c.id !== 'c5').sort((a, b) => b.debt - a.debt);
+    box.innerHTML = `
+      <div class="mp-card" style="background:linear-gradient(135deg,#92400e,#d97706);color:#fff;">
+        <div style="font-size:12px;opacity:0.9;">老客户累计挂账未收总额（谁欠多少钱一目了然）</div>
+        <div style="font-size:24px;font-weight:900;margin-top:4px;">${fmtMoney(totalDebt)} 元</div>
+        <div style="font-size:11.5px;margin-top:4px;opacity:0.92;">今日已收回旧账：${fmtMoney(state.repaymentsToday)} 元 · 支持分批收款自动销账</div>
+      </div>
+      ${list.map(c => `
+        <div class="mp-card">
+          <div style="display:flex;justify-content:space-between;align-items:flex-start;">
+            <div>
+              <div style="font-size:15px;font-weight:800;">${c.name} <span class="tag tag-slate">${c.tag}</span></div>
+              <div style="font-size:11.5px;color:var(--slate-500);margin-top:3px;">最近拿货：${c.lastDate} · 电话：${c.phone}</div>
+            </div>
+            <div style="text-align:right;">
+              <div style="font-size:11px;color:var(--slate-500);font-weight:700;">当前欠款</div>
+              <div style="font-size:17px;font-weight:900;color:${c.debt > 0 ? '#dc2626' : '#059669'};">${fmtMoney(c.debt)} 元</div>
+            </div>
+          </div>
+          <div style="display:flex;gap:7px;margin-top:10px;">
+            <button class="table-link-btn amber" style="flex:1;padding:7px;" onclick="openRepayModal('${c.id}')">收款销账</button>
+            <button class="table-link-btn green" style="flex:1;padding:7px;" onclick="openStatementModal('${c.id}')">微信对账单 / 打印</button>
+          </div>
+        </div>
+      `).join('')}
+    `;
+  }
+
+  function renderMpStat(box, st) {
+    const canSee = ROLES[state.role].canSeeProfit;
+    const isMonth = state.statRange === 'month';
+    const mult = isMonth ? 22 : 1;
+
+    const staffCounts = {};
+    state.orders.forEach(o => { staffCounts[o.operator] = (staffCounts[o.operator] || 0) + 1; });
+
+    box.innerHTML = `
+      <div class="mode-toggle-box">
+        <button class="mode-btn ${!isMonth ? 'active-out' : ''}" onclick="state.statRange='today';renderMobile()">今日实时统计</button>
+        <button class="mode-btn ${isMonth ? 'active-out' : ''}" onclick="state.statRange='month';renderMobile()">本月累计汇总</button>
+      </div>
+      ${!canSee ? `
+        <div class="lock-banner">
+          当前为（${ROLES[state.role].label}）员工账号：仅展示本人录单笔数与出货量，档口总销售额与毛利仅王老板账号可见（点右上角可切回王老板）。
+        </div>
+      ` : ''}
+      <div style="display:grid;grid-template-columns:1fr 1fr;gap:8px;">
+        <div class="mp-card">
+          <div style="font-size:11.5px;color:var(--slate-500);font-weight:700;">${isMonth ? '本月' : '今日'}出库总金额</div>
+          <div style="font-size:18px;font-weight:900;color:var(--slate-900);margin-top:4px;">${canSee ? fmtMoney(st.todaySales * mult) + ' 元' : '老板可见'}</div>
+        </div>
+        <div class="mp-card">
+          <div style="font-size:11.5px;color:var(--slate-500);font-weight:700;">实收现结 + 收旧账</div>
+          <div style="font-size:18px;font-weight:900;color:#059669;margin-top:4px;">${canSee ? fmtMoney((st.todayCash + state.repaymentsToday) * mult) + ' 元' : '老板可见'}</div>
+        </div>
+        <div class="mp-card">
+          <div style="font-size:11.5px;color:var(--slate-500);font-weight:700;">${isMonth ? '本月' : '今日'}新增挂账</div>
+          <div style="font-size:18px;font-weight:900;color:#d97706;margin-top:4px;">${canSee ? fmtMoney(st.todayCredit * mult) + ' 元' : '老板可见'}</div>
+        </div>
+        <div class="mp-card">
+          <div style="font-size:11.5px;color:var(--slate-500);font-weight:700;">预估毛利（扣原料成本）</div>
+          <div style="font-size:18px;font-weight:900;color:#2563eb;margin-top:4px;">${canSee ? fmtMoney(st.todaySales * 0.31 * mult) + ' 元' : '老板可见'}</div>
+        </div>
+      </div>
+
+      <div class="mp-card">
+        <div class="mp-sec-label"><span>多人协同录单工作量统计（防漏记错记）</span></div>
+        ${Object.keys(staffCounts).map(op => `
+          <div style="display:flex;justify-content:space-between;padding:6px 0;border-bottom:1px dashed #f1f5f9;font-size:13px;font-weight:700;">
+            <span>${op}</span>
+            <span style="color:var(--brand-dark);">已录 ${staffCounts[op] * mult} 单</span>
+          </div>
+        `).join('')}
+      </div>
+
+      <div class="mp-card">
+        <div class="mp-sec-label"><span>最近出入库流水（点击可重打小票）</span></div>
+        ${state.orders.slice(0, 5).map(o => `
+          <div style="display:flex;justify-content:space-between;align-items:center;padding:7px 0;border-bottom:1px solid #f1f5f9;cursor:pointer;" onclick="openReceiptModal('${o.id}')">
+            <div>
+              <div style="font-size:13px;font-weight:800;">${o.custName} <span class="tag ${o.type === 'in' ? 'tag-blue' : (o.payType === 'credit' ? 'tag-amber' : 'tag-green')}">${o.type === 'in' ? '入库' : (o.payType === 'credit' ? '挂账' : '现结')}</span></div>
+              <div style="font-size:11.5px;color:var(--slate-500);margin-top:2px;">${o.time} · ${o.items}（${o.operator}）</div>
+            </div>
+            <div style="font-size:13px;font-weight:900;white-space:nowrap;margin-left:6px;">
+              ${o.type === 'out' ? fmtMoney(o.amount) + '元' : '打单'}
+            </div>
+          </div>
+        `).join('')}
+      </div>
+    `;
+  }
+
+  // ==================== 电脑端渲染 ====================
+  function renderPc() {
+    const main = document.getElementById('pcMain');
+    const st = calcStats();
+    document.getElementById('pcOrderCountBadge').textContent = state.orders.length;
+    document.getElementById('pcDebtNavBadge').textContent = st.debtCustCount + '户欠';
+
+    if (state.pcNav === 'dashboard') {
+      renderPcDashboard(main, st);
+    } else if (state.pcNav === 'orders') {
+      renderPcOrders(main, st);
+    } else if (state.pcNav === 'credit') {
+      renderPcCredit(main, st);
+    } else {
+      renderPcStaff(main);
+    }
+  }
+
+  function renderPcDashboard(main, st) {
+    const canSee = ROLES[state.role].canSeeProfit;
+    main.innerHTML = `
+      <div class="pc-header-row">
+        <div>
+          <div class="pc-page-title">档口今日经营与实时库存总览</div>
+          <div class="pc-page-sub">手机端伙计/司机录单后，本页库存余量、今日出货额与客户欠款 0 延迟自动刷新</div>
+        </div>
+        <div class="pc-btn-group">
+          <button class="pc-btn blue" onclick="openPcQuickOrder('in')">+ 生产/进货入库</button>
+          <button class="pc-btn primary" onclick="openPcQuickOrder('out')">+ 电脑开出库单并打票</button>
+          <button class="pc-btn" onclick="exportExcelCsv()">导出 Excel 报表</button>
+        </div>
+      </div>
+
+      ${!canSee ? `<div class="lock-banner">提示：当前已切换为（${ROLES[state.role].label}）视角，敏感总营收与毛利金额已自动脱敏隐藏；切回“王老板”即可查看全盘总账。</div>` : ''}
+
+      <div class="kpi-grid">
+        <div class="kpi-card">
+          <div class="kpi-label">今日批发总出货额（${st.todayOutCount}单）</div>
+          <div class="kpi-val">${canSee ? '¥ ' + fmtMoney(st.todaySales) : '仅老板可见'}</div>
+          <div class="kpi-foot">现结已收：${canSee ? fmtMoney(st.todayCash) + ' 元' : '***'}</div>
+        </div>
+        <div class="kpi-card">
+          <div class="kpi-label">今日新增挂账（未收）</div>
+          <div class="kpi-val amber">${canSee ? '¥ ' + fmtMoney(st.todayCredit) : '仅老板可见'}</div>
+          <div class="kpi-foot">今日已收旧欠款：${canSee ? fmtMoney(state.repaymentsToday) + ' 元' : '***'}</div>
+        </div>
+        <div class="kpi-card">
+          <div class="kpi-label">老客户累计未结总欠款</div>
+          <div class="kpi-val red">${canSee ? '¥ ' + fmtMoney(st.totalDebt) : st.debtCustCount + ' 户挂账中'}</div>
+          <div class="kpi-foot" style="cursor:pointer;color:var(--blue);" onclick="switchPcNav('credit')">共 ${st.debtCustCount} 户待结账 · 点击去对账 →</div>
+        </div>
+        <div class="kpi-card">
+          <div class="kpi-label">在库豆制品状态</div>
+          <div class="kpi-val green">${state.skus.length} 品类</div>
+          <div class="kpi-foot">${st.lowSkus.length > 0 ? `<span style="color:#dc2626;">${st.lowSkus.map(s=>s.name).join('、')} 余量偏低</span>` : '全部品类库存充足'}</div>
+        </div>
+      </div>
+
+      <div class="pc-panel">
+        <div class="pc-panel-head">
+          <span class="pc-panel-title">豆制品实时进销存余量表（支持斤 / 板 / 筐 / 件多单位）</span>
+          <span style="font-size:12px;color:var(--slate-500);font-weight:700;">提示：在左侧手机端录一笔出库，下方余量会同步扣减</span>
+        </div>
+        <table class="data-table">
+          <thead>
+            <tr>
+              <th>豆制品名称</th>
+              <th>规格说明</th>
+              <th>计量单位</th>
+              <th>默认批发价</th>
+              <th>今日已入库</th>
+              <th>今日已出库</th>
+              <th>当前实时余量</th>
+              <th>状态</th>
+              <th>快捷操作</th>
+            </tr>
+          </thead>
+          <tbody>
+            ${state.skus.map(s => {
+              const isLow = s.stock <= s.warn;
+              return `
+                <tr>
+                  <td style="font-weight:800;color:#0f172a;">${s.name}</td>
+                  <td style="color:#64748b;">${s.spec}</td>
+                  <td><span class="tag tag-slate">${s.unit}</span></td>
+                  <td>${fmtMoney(s.price)} 元/${s.unit}</td>
+                  <td style="color:#2563eb;">+${s.todayIn} ${s.unit}</td>
+                  <td style="color:#059669;">-${s.todayOut} ${s.unit}</td>
+                  <td style="font-size:15px;font-weight:900;color:${isLow ? '#dc2626' : '#047857'};">${s.stock} ${s.unit}</td>
+                  <td>${isLow ? '<span class="tag tag-red">低库存预警</span>' : '<span class="tag tag-green">正常在售</span>'}</td>
+                  <td>
+                    <button class="table-link-btn green" onclick="quickStockIn('${s.id}')">+ 补货入库</button>
+                  </td>
+                </tr>
+              `;
+            }).join('')}
+          </tbody>
+        </table>
+      </div>
+    `;
+  }
+
+  function renderPcOrders(main) {
+    const filtered = state.orders.filter(o => state.orderFilter === 'all' ? true : o.type === state.orderFilter);
+    main.innerHTML = `
+      <div class="pc-header-row">
+        <div>
+          <div class="pc-page-title">出入库明细台账与送货小票打印中心</div>
+          <div class="pc-page-sub">每一笔出入库均自动记录录入员工姓名与时间，防止错记漏记，随时一键补打送货小票</div>
+        </div>
+        <div class="pc-btn-group">
+          <button class="pc-btn ${state.orderFilter === 'all' ? 'primary' : ''}" onclick="state.orderFilter='all';renderPc()">全部流水（${state.orders.length}）</button>
+          <button class="pc-btn ${state.orderFilter === 'out' ? 'primary' : ''}" onclick="state.orderFilter='out';renderPc()">仅看出库卖货</button>
+          <button class="pc-btn ${state.orderFilter === 'in' ? 'primary' : ''}" onclick="state.orderFilter='in';renderPc()">仅看生产/进货入库</button>
+          <button class="pc-btn" onclick="exportExcelCsv()">导出 Excel 明细</button>
+        </div>
+      </div>
+
+      <div class="pc-panel">
+        <table class="data-table">
+          <thead>
+            <tr>
+              <th>单号 / 时间</th>
+              <th>类型</th>
+              <th>往来客户 / 来源</th>
+              <th>豆制品数量明细</th>
+              <th>本单金额</th>
+              <th>结算状态</th>
+              <th>录入人</th>
+              <th>打印小票</th>
+            </tr>
+          </thead>
+          <tbody>
+            ${filtered.map(o => `
+              <tr>
+                <td><div style="font-weight:800;">${o.id}</div><div style="font-size:11.5px;color:#64748b;">今日 ${o.time}</div></td>
+                <td>${o.type === 'out' ? '<span class="tag tag-green">批发卖出</span>' : '<span class="tag tag-blue">生产入库</span>'}</td>
+                <td style="font-weight:800;">${o.custName}</td>
+                <td>${o.items}</td>
+                <td style="font-weight:900;">${o.type === 'out' ? '¥ ' + fmtMoney(o.amount) : '-'}</td>
+                <td>
+                  ${o.type === 'in' ? '<span class="tag tag-slate">已加库存</span>' :
+                    (o.payType === 'credit' ? '<span class="tag tag-amber">挂账（未结）</span>' : '<span class="tag tag-green">现结已收</span>')}
+                </td>
+                <td><span class="tag tag-slate">${o.operator}</span></td>
+                <td>
+                  <button class="table-link-btn green" onclick="openReceiptModal('${o.id}')">打印送货小票</button>
+                </td>
+              </tr>
+            `).join('')}
+          </tbody>
+        </table>
+      </div>
+    `;
+  }
+
+  function renderPcCredit(main, st) {
+    main.innerHTML = `
+      <div class="pc-header-row">
+        <div>
+          <div class="pc-page-title">老客户拿货挂账与月结对账总表</div>
+          <div class="pc-page-sub">自动记忆每位老客户专属批发单价；出库选“挂账”自动累加欠款，月底一键生成对账单发微信或打印签字</div>
+        </div>
+        <div class="pc-btn-group">
+          <button class="pc-btn amber" onclick="exportExcelCsv()">导出客户欠款对账表（Excel）</button>
+        </div>
+      </div>
+
+      <div class="pc-panel">
+        <div class="pc-panel-head">
+          <span class="pc-panel-title">客户应收挂账排行（当前总待收：<span style="color:#dc2626;">¥ ${fmtMoney(st.totalDebt)}</span>）</span>
+        </div>
+        <table class="data-table">
+          <thead>
+            <tr>
+              <th>老客户名称</th>
+              <th>结算周期</th>
+              <th>专属记忆批发价</th>
+              <th>最近拿货时间</th>
+              <th>当前累计未结欠款</th>
+              <th>对账与销账操作</th>
+            </tr>
+          </thead>
+          <tbody>
+            ${state.customers.filter(c => c.id !== 'c5').sort((a,b) => b.debt - a.debt).map(c => {
+              const spText = Object.keys(c.special || {}).map(sid => {
+                const sk = state.skus.find(x => x.id === sid);
+                return sk ? `${sk.name.split('（')[0]} ${c.special[sid]}元/${sk.unit}` : '';
+              }).filter(Boolean).join('；') || '按档口默认批发价';
+              return `
+                <tr>
+                  <td style="font-weight:800;font-size:14px;">${c.name}</td>
+                  <td><span class="tag tag-slate">${c.tag}</span></td>
+                  <td style="color:#475569;font-size:12.5px;">${spText}</td>
+                  <td>${c.lastDate}</td>
+                  <td style="font-size:15.5px;font-weight:900;color:${c.debt > 0 ? '#dc2626' : '#059669'};">¥ ${fmtMoney(c.debt)}</td>
+                  <td>
+                    <button class="table-link-btn amber" onclick="openRepayModal('${c.id}')">收款核销欠款</button>
+                    <button class="table-link-btn green" onclick="openStatementModal('${c.id}')">预览/打印对账单</button>
+                  </td>
+                </tr>
+              `;
+            }).join('')}
+          </tbody>
+        </table>
+      </div>
+    `;
+  }
+
+  function renderPcStaff(main) {
+    main.innerHTML = `
+      <div class="pc-header-row">
+        <div>
+          <div class="pc-page-title">多人协同账号权限与小票打印机配置</div>
+          <div class="pc-page-sub">老板、档口伙计、送货司机各自用自己手机微信/电脑登录录入，账目清晰且财务数据安全隔离</div>
+        </div>
+      </div>
+
+      <div class="pc-panel">
+        <div class="pc-panel-head"><span class="pc-panel-title">档口多员工录入账号列表（点击右侧可直接体验该角色视角）</span></div>
+        <table class="data-table">
+          <thead>
+            <tr><th>姓名 / 角色</th><th>平时使用设备</th><th>允许操作权限范围</th><th>状态</th><th>体验切换</th></tr>
+          </thead>
+          <tbody>
+            <tr>
+              <td style="font-weight:800;">王老板（总管理员）</td>
+              <td>手机微信 + 办公室电脑</td>
+              <td>全部出入库、改批发价、客户销账抹零、查看每日/每月总营收与毛利、导出Excel</td>
+              <td><span class="tag tag-green">启用中</span></td>
+              <td><button class="table-link-btn green" onclick="switchRole('boss')">切到王老板视角</button></td>
+            </tr>
+            <tr>
+              <td style="font-weight:800;">伙计·小李（档口库管）</td>
+              <td>档口手机 + 档口电脑</td>
+              <td>凌晨生产入库登记、档口卖货出库开单、打印小票（自动隐藏总营业额与利润）</td>
+              <td><span class="tag tag-green">启用中</span></td>
+              <td><button class="table-link-btn" onclick="switchRole('clerk')">切到伙计视角</button></td>
+            </tr>
+            <tr>
+              <td style="font-weight:800;">师傅·老张（送货司机）</td>
+              <td>随车手机 + 便携蓝牙小票机</td>
+              <td>给饭店/食堂送货手机3秒开单、现场蓝牙打小票让后厨签字、登记现结或挂账</td>
+              <td><span class="tag tag-green">启用中</span></td>
+              <td><button class="table-link-btn" onclick="switchRole('driver')">切到送货员视角</button></td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+
+      <div class="pc-panel">
+        <div class="pc-panel-head"><span class="pc-panel-title">极简低成本打单方案（暂未买打印机也可0门槛起步）</span></div>
+        <div style="padding:16px;display:grid;grid-template-columns:1fr 1fr;gap:14px;">
+          <div style="border:1px solid #e2e8f0;border-radius:10px;padding:14px;">
+            <div style="font-weight:800;font-size:14.5px;">推荐方案一：百元级便携蓝牙热敏小票机（约120-180元）</div>
+            <div style="font-size:12.5px;color:#475569;margin-top:6px;line-height:1.6;">档口无需布线、不用配专用电脑，网购一台巴掌大的58mm/80mm蓝牙热敏机（免费协助选型配通），手机和电脑都能一键出票，小票自动印上“本单金额 + 累计总欠款”。</div>
+            <button class="pc-btn primary" style="margin-top:10px;" onclick="openReceiptModal(state.orders[0].id)">预览 58mm 热敏送货小票样张</button>
+          </div>
+          <div style="border:1px solid #e2e8f0;border-radius:10px;padding:14px;">
+            <div style="font-weight:800;font-size:14.5px;">0硬件方案二：一键生成微信电子送货单 / 对账单</div>
+            <div style="font-size:12.5px;color:#475569;margin-top:6px;line-height:1.6;">前期不买打印机也能直接用！每次出库或月底结账，一键复制/生成规范电子送货单与挂账对账单直接发客户微信核对留底；后续随时加打印机即插即用。</div>
+            <button class="pc-btn amber" style="margin-top:10px;" onclick="openStatementModal('c1')">预览月结客户对账单样张</button>
+          </div>
+        </div>
+      </div>
+    `;
+  }
+
+  // ==================== 交互动作逻辑 ====================
+  function setEntryMode(m) {
+    state.entryMode = m;
+    state.draftPrice = {};
+    renderMobile();
+  }
+
+  function selectCust(cid) {
+    state.selectedCustId = cid;
+    state.draftPrice = {};
+    if (cid === 'c5') state.payType = 'cash';
+    renderMobile();
+  }
+
+  function setPayType(pt) {
+    state.payType = pt;
+    renderMobile();
+  }
+
+  function addDraftQty(skuId, delta) {
+    const cur = Number(state.draftQty[skuId] || 0);
+    const next = Math.max(0, Math.round((cur + delta) * 10) / 10);
+    if (next === 0) delete state.draftQty[skuId];
+    else state.draftQty[skuId] = next;
+    renderMobile();
+  }
+
+  function setDraftQty(skuId, val) {
+    const num = Math.max(0, Number(val || 0));
+    if (num === 0) delete state.draftQty[skuId];
+    else state.draftQty[skuId] = num;
+  }
+
+  function setDraftPrice(skuId, val) {
+    const num = Math.max(0, Number(val || 0));
+    state.draftPrice[skuId] = num;
+    renderMobile();
+  }
+
+  function clearDraft() {
+    state.draftQty = {};
+    state.draftPrice = {};
+    renderMobile();
+  }
+
+  function submitMobileOrder() {
+    const isOut = state.entryMode === 'out';
+    const cust = state.customers.find(c => c.id === state.selectedCustId) || state.customers[0];
+    const picked = [];
+    let totalAmt = 0;
+
+    for (const s of state.skus) {
+      const q = Number(state.draftQty[s.id] || 0);
+      if (q > 0) {
+        if (isOut && q > s.stock) {
+          showToast(s.name + ' 当前余量仅剩 ' + s.stock + s.unit + '，请先补入库或调整数量');
+          return;
+        }
+        const pr = getSkuPriceForCust(s.id, cust.id);
+        picked.push({ sku: s, qty: q, price: pr, sub: q * pr });
+        totalAmt += q * pr;
+      }
+    }
+
+    if (picked.length === 0) {
+      showToast('请先点选至少一种豆制品数量');
+      return;
+    }
+
+    const now = new Date();
+    const hh = String(now.getHours()).padStart(2, '0');
+    const mm = String(now.getMinutes()).padStart(2, '0');
+    const seq = String(state.orders.length + 2).padStart(2, '0');
+    const orderId = 'DF-261217-' + seq;
+
+    if (isOut) {
+      picked.forEach(p => {
+        p.sku.stock = Math.round((p.sku.stock - p.qty) * 10) / 10;
+        p.sku.todayOut = Math.round((p.sku.todayOut + p.qty) * 10) / 10;
+      });
+      if (state.payType === 'credit') {
+        cust.debt = Math.round((cust.debt + totalAmt) * 100) / 100;
+      }
+      cust.lastDate = '刚刚 ' + hh + ':' + mm;
+
+      const newOrder = {
+        id: orderId,
+        time: hh + ':' + mm,
+        type: 'out',
+        custId: cust.id,
+        custName: cust.name,
+        items: picked.map(p => `${p.sku.name.split('（')[0]} ${p.qty}${p.sku.unit}`).join('、'),
+        detailLines: picked.map(p => ({ name: p.sku.name, qty: p.qty, unit: p.sku.unit, price: p.price, sub: p.sub })),
+        amount: Math.round(totalAmt * 100) / 100,
+        payType: state.payType,
+        afterDebt: cust.debt,
+        operator: ROLES[state.role].name,
+        note: state.payType === 'credit' ? '老客户拿货挂账' : '当场现结收清'
+      };
+      state.orders.unshift(newOrder);
+      state.draftQty = {};
+      state.draftPrice = {};
+      renderAll();
+      openReceiptModal(orderId);
+      showToast('出库已记账，电脑后台库存与客户欠款已同步更新！');
+    } else {
+      picked.forEach(p => {
+        p.sku.stock = Math.round((p.sku.stock + p.qty) * 10) / 10;
+        p.sku.todayIn = Math.round((p.sku.todayIn + p.qty) * 10) / 10;
+      });
+      const newOrder = {
+        id: orderId,
+        time: hh + ':' + mm,
+        type: 'in',
+        custId: '-',
+        custName: '作坊新出锅 / 补货入库',
+        items: picked.map(p => `${p.sku.name.split('（')[0]} +${p.qty}${p.sku.unit}`).join('、'),
+        amount: 0,
+        payType: 'in',
+        operator: ROLES[state.role].name,
+        note: '手机极速入库'
+      };
+      state.orders.unshift(newOrder);
+      state.draftQty = {};
+      renderAll();
+      showToast('入库成功！实时库存已增加');
+    }
+  }
+
+  // ==================== 弹窗：58mm 送货小票打印预览 ====================
+  function openReceiptModal(orderId) {
+    const o = state.orders.find(x => x.id === orderId) || state.orders[0];
+    const cust = state.customers.find(c => c.id === o.custId);
+    const curDebt = o.afterDebt !== undefined ? o.afterDebt : (cust ? cust.debt : 0);
+
+    let linesHtml = '';
+    if (o.detailLines && o.detailLines.length) {
+      linesHtml = o.detailLines.map(l => `
+        <tr>
+          <td>${l.name.split('（')[0]}</td>
+          <td>${l.qty}${l.unit}</td>
+          <td>${l.price.toFixed(1)}</td>
+          <td style="text-align:right;">${l.sub.toFixed(2)}</td>
+        </tr>
+      `).join('');
+    } else {
+      linesHtml = `<tr><td colspan="4" style="padding:6px 0;">${o.items}</td></tr>`;
+    }
+
+    const box = document.getElementById('modalBox');
+    box.innerHTML = `
+      <div class="modal-head no-print">
+        <span class="modal-title">送货小票打印预览（58mm/80mm通用）</span>
+        <button class="modal-close" onclick="closeModal()">×</button>
+      </div>
+      <div class="receipt-paper">
+        <div class="rc-shop">豆福记 · 豆制品批发单</div>
+        <div class="rc-sub">${o.type === 'in' ? '【生产/进货入库凭证】' : '【批发销售出库 · 客户签收联】'}</div>
+        <div class="rc-dash"></div>
+        <div class="rc-meta">
+          <div>单据编号：${o.id}</div>
+          <div>开单时间：2026-12-17 ${o.time}</div>
+          <div>客户名称：<strong>${o.custName}</strong></div>
+          <div>开单/送货：${o.operator}</div>
+        </div>
+        <div class="rc-dash"></div>
+        <table class="rc-table">
+          <thead><tr><th>品名</th><th>数量</th><th>单价</th><th style="text-align:right;">小计</th></tr></thead>
+          <tbody>${linesHtml}</tbody>
+        </table>
+        <div class="rc-dash"></div>
+        ${o.type === 'out' ? `
+          <div class="rc-total-row">
+            <span>本单合计：</span>
+            <span>¥ ${fmtMoney(o.amount)}</span>
+          </div>
+          <div style="display:flex;justify-content:space-between;font-size:12.5px;font-weight:800;margin-top:4px;">
+            <span>结算方式：</span>
+            <span>${o.payType === 'credit' ? '本单挂账（未付）' : '当场现结（已付清）'}</span>
+          </div>
+          ${cust && cust.id !== 'c5' ? `
+            <div class="rc-debt-box">
+              含本单累计未结总欠款：¥ ${fmtMoney(curDebt)} 元
+            </div>
+          ` : ''}
+          <div style="margin-top:12px;font-size:12px;font-weight:700;display:flex;justify-content:space-between;">
+            <span>客户签收：_____________</span>
+            <span>鲜品请当日冷藏</span>
+          </div>
+        ` : `<div style="font-weight:800;font-size:13px;">状态：已点收入库并累加实时余量</div>`}
+      </div>
+      <div style="display:flex;gap:8px;margin-top:14px;" class="no-print">
+        <button class="pc-btn primary" style="flex:1;justify-content:center;padding:10px;" onclick="window.print()">立即连接打印机出票</button>
+        <button class="pc-btn" style="flex:1;justify-content:center;padding:10px;" onclick="copyOrderWechatText('${o.id}')">复制文本发客户微信</button>
+      </div>
+    `;
+    document.getElementById('modalMask').classList.add('open');
+  }
+
+  function copyOrderWechatText(orderId) {
+    const o = state.orders.find(x => x.id === orderId);
+    const cust = state.customers.find(c => c.id === o.custId);
+    const txt = `【豆福记豆制品送货单】\n客户：${o.custName}\n时间：2026-12-17 ${o.time}\n明细：${o.items}\n本单金额：${fmtMoney(o.amount)}元（${o.payType === 'credit' ? '挂账' : '已现结'}）\n当前累计未结欠款：${cust ? fmtMoney(cust.debt) : '0.00'}元\n经手人：${o.operator}`;
+    if (navigator.clipboard) navigator.clipboard.writeText(txt).catch(()=>{});
+    closeModal();
+    showToast('送货单文字已复制，可直接粘贴发给客户微信核对！');
+  }
+
+  // ==================== 弹窗：老客户收款销账 ====================
+  function openRepayModal(custId) {
+    const c = state.customers.find(x => x.id === custId);
+    if (!c) return;
+    const box = document.getElementById('modalBox');
+    box.innerHTML = `
+      <div class="modal-head">
+        <span class="modal-title">老客户收款销账 · ${c.name}</span>
+        <button class="modal-close" onclick="closeModal()">×</button>
+      </div>
+      <div style="background:#fffbeb;border:1px solid #fde68a;padding:10px 12px;border-radius:9px;margin-bottom:12px;font-size:13px;font-weight:700;color:#92400e;">
+        当前累计挂账未收：<strong style="font-size:17px;color:#dc2626;">¥ ${fmtMoney(c.debt)} 元</strong>
+      </div>
+      <div class="form-group">
+        <label class="form-label">本次实收还款金额（元，支持先收一部分或全额结清）</label>
+        <input type="number" id="repayAmtInput" class="form-control" value="${c.debt > 0 ? c.debt : ''}" placeholder="输入收款金额" />
+      </div>
+      <div class="form-group">
+        <label class="form-label">收款方式备注</label>
+        <select id="repayWayInput" class="form-control">
+          <option value="微信转账收款">微信转账收款</option>
+          <option value="现金收款">档口现金收款</option>
+          <option value="银行卡/公户转账">银行卡转账</option>
+        </select>
+      </div>
+      <div style="display:flex;gap:8px;margin-top:14px;">
+        <button class="pc-btn primary" style="flex:1;justify-content:center;padding:11px;" onclick="confirmRepay('${c.id}')">确认收款并扣减欠款</button>
+        <button class="pc-btn" onclick="closeModal()">取消</button>
+      </div>
+    `;
+    document.getElementById('modalMask').classList.add('open');
+  }
+
+  function confirmRepay(custId) {
+    const c = state.customers.find(x => x.id === custId);
+    const amt = Number(document.getElementById('repayAmtInput').value || 0);
+    const way = document.getElementById('repayWayInput').value;
+    if (amt <= 0) {
+      showToast('请输入大于 0 的收款金额');
+      return;
+    }
+    c.debt = Math.max(0, Math.round((c.debt - amt) * 100) / 100);
+    state.repaymentsToday = Math.round((state.repaymentsToday + amt) * 100) / 100;
+    closeModal();
+    renderAll();
+    showToast(`已登记 ${c.name} ${way} ${fmtMoney(amt)} 元，剩余欠款 ${fmtMoney(c.debt)} 元！`);
+  }
+
+  // ==================== 弹窗：月结客户微信对账单 ====================
+  function openStatementModal(custId) {
+    const c = state.customers.find(x => x.id === custId);
+    const custOrders = state.orders.filter(o => o.custId === custId && o.type === 'out');
+    const box = document.getElementById('modalBox');
+    box.innerHTML = `
+      <div class="modal-head no-print">
+        <span class="modal-title">${c.name} · 挂账拿货对账单</span>
+        <button class="modal-close" onclick="closeModal()">×</button>
+      </div>
+      <div class="receipt-paper">
+        <div class="rc-shop">豆福记 · 客户往来对账单</div>
+        <div class="rc-sub">对账客户：${c.name}（${c.tag}）</div>
+        <div class="rc-dash"></div>
+        <div class="rc-meta">
+          <div>统计截至：2026-12-17 实时台账</div>
+          <div>最近拿货明细记录：</div>
+        </div>
+        <table class="rc-table" style="margin-top:6px;">
+          <thead><tr><th>时间</th><th>拿货内容</th><th style="text-align:right;">金额</th></tr></thead>
+          <tbody>
+            ${custOrders.length ? custOrders.map(o => `
+              <tr>
+                <td>${o.time}</td>
+                <td>${o.items}</td>
+                <td style="text-align:right;">${fmtMoney(o.amount)}</td>
+              </tr>
+            `).join('') : `<tr><td colspan="3">含前期结转挂账明细</td></tr>`}
+          </tbody>
+        </table>
+        <div class="rc-dash"></div>
+        <div class="rc-total-row" style="color:#dc2626;">
+          <span>当前待结清总额：</span>
+          <span>¥ ${fmtMoney(c.debt)} 元</span>
+        </div>
+      </div>
+      <div style="display:flex;gap:8px;margin-top:14px;" class="no-print">
+        <button class="pc-btn primary" style="flex:1;justify-content:center;padding:10px;" onclick="window.print()">打印纸质对账单</button>
+        <button class="pc-btn amber" style="flex:1;justify-content:center;padding:10px;" onclick="closeModal();openRepayModal('${c.id}')">去登记收款销账</button>
+      </div>
+    `;
+    document.getElementById('modalMask').classList.add('open');
+  }
+
+  // ==================== 快速补货入库 & 电脑端极速开单 ====================
+  function quickStockIn(skuId) {
+    const s = state.skus.find(x => x.id === skuId);
+    const box = document.getElementById('modalBox');
+    box.innerHTML = `
+      <div class="modal-head">
+        <span class="modal-title">快速补货/出锅入库 · ${s.name}</span>
+        <button class="modal-close" onclick="closeModal()">×</button>
+      </div>
+      <div style="font-size:13px;color:#475569;margin-bottom:10px;font-weight:700;">
+        当前剩余库存：<strong>${s.stock} ${s.unit}</strong>（${s.spec}）
+      </div>
+      <div class="form-group">
+        <label class="form-label">本次新增入库数量（${s.unit}）</label>
+        <input type="number" id="quickInQty" class="form-control" value="${s.unit === '斤' ? 100 : 20}" />
+      </div>
+      <div style="display:flex;gap:8px;margin-top:14px;">
+        <button class="pc-btn blue" style="flex:1;justify-content:center;padding:11px;" onclick="confirmQuickIn('${s.id}')">确认入库（录入人：${ROLES[state.role].name}）</button>
+        <button class="pc-btn" onclick="closeModal()">取消</button>
+      </div>
+    `;
+    document.getElementById('modalMask').classList.add('open');
+  }
+
+  function confirmQuickIn(skuId) {
+    const s = state.skus.find(x => x.id === skuId);
+    const q = Number(document.getElementById('quickInQty').value || 0);
+    if (q <= 0) return;
+    s.stock = Math.round((s.stock + q) * 10) / 10;
+    s.todayIn = Math.round((s.todayIn + q) * 10) / 10;
+    const now = new Date();
+    const t = String(now.getHours()).padStart(2,'0') + ':' + String(now.getMinutes()).padStart(2,'0');
+    state.orders.unshift({
+      id: 'DF-261217-' + String(state.orders.length + 2).padStart(2, '0'),
+      time: t,
+      type: 'in',
+      custId: '-',
+      custName: '档口快速补货入库',
+      items: `${s.name.split('（')[0]} +${q}${s.unit}`,
+      amount: 0,
+      payType: 'in',
+      operator: ROLES[state.role].name,
+      note: '快速补货'
+    });
+    closeModal();
+    renderAll();
+    showToast(`${s.name} 已入库 +${q}${s.unit}，双端余量已更新为 ${s.stock}${s.unit}！`);
+  }
+
+  function openPcQuickOrder(mode) {
+    const isOut = mode === 'out';
+    const box = document.getElementById('modalBox');
+    box.innerHTML = `
+      <div class="modal-head">
+        <span class="modal-title">${isOut ? '电脑端快速开批发单并打票' : '电脑端批量生产/进货入库'}</span>
+        <button class="modal-close" onclick="closeModal()">×</button>
+      </div>
+      ${isOut ? `
+        <div class="form-group">
+          <label class="form-label">选择批发客户</label>
+          <select id="pcOrdCust" class="form-control">
+            ${state.customers.map(c => `<option value="${c.id}">${c.name}（当前欠 ¥${fmtMoney(c.debt)}）</option>`).join('')}
+          </select>
+        </div>
+      ` : ''}
+      <div class="form-group">
+        <label class="form-label">选择豆制品品类</label>
+        <select id="pcOrdSku" class="form-control">
+          ${state.skus.map(s => `<option value="${s.id}">${s.name}（余 ${s.stock}${s.unit} · ${s.price}元/${s.unit}）</option>`).join('')}
+        </select>
+      </div>
+      <div class="form-group">
+        <label class="form-label">${isOut ? '出库数量' : '入库数量'}</label>
+        <input type="number" id="pcOrdQty" class="form-control" value="10" />
+      </div>
+      ${isOut ? `
+        <div class="form-group">
+          <label class="form-label">结算方式</label>
+          <select id="pcOrdPay" class="form-control">
+            <option value="credit">老客户挂账（自动计入欠款）</option>
+            <option value="cash">当场现结（微信/现金已付）</option>
+          </select>
+        </div>
+      ` : ''}
+      <div style="display:flex;gap:8px;margin-top:14px;">
+        <button class="pc-btn ${isOut ? 'primary' : 'blue'}" style="flex:1;justify-content:center;padding:11px;" onclick="confirmPcQuickOrder('${mode}')">
+          ${isOut ? '确认开单并打印送货票' : '确认入库'}
+        </button>
+        <button class="pc-btn" onclick="closeModal()">取消</button>
+      </div>
+    `;
+    document.getElementById('modalMask').classList.add('open');
+  }
+
+  function confirmPcQuickOrder(mode) {
+    const isOut = mode === 'out';
+    const sku = state.skus.find(s => s.id === document.getElementById('pcOrdSku').value);
+    const qty = Number(document.getElementById('pcOrdQty').value || 0);
+    if (qty <= 0) return;
+    const now = new Date();
+    const t = String(now.getHours()).padStart(2,'0') + ':' + String(now.getMinutes()).padStart(2,'0');
+    const oid = 'DF-261217-' + String(state.orders.length + 2).padStart(2, '0');
+
+    if (isOut) {
+      if (qty > sku.stock) {
+        showToast('库存余量不足，请先入库');
+        return;
+      }
+      const cust = state.customers.find(c => c.id === document.getElementById('pcOrdCust').value);
+      const pay = document.getElementById('pcOrdPay').value;
+      const pr = (cust.special && cust.special[sku.id]) ? cust.special[sku.id] : sku.price;
+      const amt = Math.round(qty * pr * 100) / 100;
+      sku.stock = Math.round((sku.stock - qty) * 10) / 10;
+      sku.todayOut = Math.round((sku.todayOut + qty) * 10) / 10;
+      if (pay === 'credit') cust.debt = Math.round((cust.debt + amt) * 100) / 100;
+      cust.lastDate = '刚刚 ' + t;
+      state.orders.unshift({
+        id: oid, time: t, type: 'out', custId: cust.id, custName: cust.name,
+        items: `${sku.name.split('（')[0]} ${qty}${sku.unit}`,
+        detailLines: [{ name: sku.name, qty, unit: sku.unit, price: pr, sub: amt }],
+        amount: amt, payType: pay, afterDebt: cust.debt, operator: ROLES[state.role].name, note: '电脑后台开单'
+      });
+      closeModal();
+      renderAll();
+      openReceiptModal(oid);
+      showToast('电脑开单成功，左侧手机端已同步刷新！');
+    } else {
+      sku.stock = Math.round((sku.stock + qty) * 10) / 10;
+      sku.todayIn = Math.round((sku.todayIn + qty) * 10) / 10;
+      state.orders.unshift({
+        id: oid, time: t, type: 'in', custId: '-', custName: '电脑端登记入库',
+        items: `${sku.name.split('（')[0]} +${qty}${sku.unit}`, amount: 0, payType: 'in', operator: ROLES[state.role].name, note: '电脑入库'
+      });
+      closeModal();
+      renderAll();
+      showToast('入库成功，手机与电脑库存已同步！');
+    }
+  }
+
+  function promptAddCustomer() {
+    const box = document.getElementById('modalBox');
+    box.innerHTML = `
+      <div class="modal-head">
+        <span class="modal-title">新增批发老客户档案</span>
+        <button class="modal-close" onclick="closeModal()">×</button>
+      </div>
+      <div class="form-group">
+        <label class="form-label">客户店名 / 称呼（如：张记麻辣烫、三中食堂）</label>
+        <input type="text" id="newCustName" class="form-control" placeholder="请输入客户名称" value="张记砂锅麻辣烫" />
+      </div>
+      <div class="form-group">
+        <label class="form-label">结算习惯</label>
+        <select id="newCustTag" class="form-control">
+          <option value="月结老客">月结挂账</option>
+          <option value="周结客户">周结挂账</option>
+          <option value="现结熟客">每单现结</option>
+        </select>
+      </div>
+      <div style="display:flex;gap:8px;margin-top:14px;">
+        <button class="pc-btn primary" style="flex:1;justify-content:center;padding:11px;" onclick="confirmAddCust()">保存并选中开单</button>
+        <button class="pc-btn" onclick="closeModal()">取消</button>
+      </div>
+    `;
+    document.getElementById('modalMask').classList.add('open');
+  }
+
+  function confirmAddCust() {
+    const name = (document.getElementById('newCustName').value || '').trim();
+    const tag = document.getElementById('newCustTag').value;
+    if (!name) return;
+    const id = 'c' + (state.customers.length + 1);
+    state.customers.unshift({ id, name, tag, phone: '137****8890', debt: 0, special: {}, lastDate: '新建档' });
+    state.selectedCustId = id;
+    closeModal();
+    renderAll();
+    showToast('已新增客户：' + name);
+  }
+
+  function closeModal() {
+    document.getElementById('modalMask').classList.remove('open');
+  }
+
+  function exportExcelCsv() {
+    const rows = [
+      ['单据号', '时间', '类型', '客户/来源', '豆制品明细', '金额(元)', '结算状态', '录入人']
+    ];
+    state.orders.forEach(o => {
+      rows.push([
+        o.id, '2026-12-17 ' + o.time,
+        o.type === 'out' ? '批发卖出' : '生产入库',
+        o.custName, o.items, o.amount,
+        o.type === 'in' ? '已加库存' : (o.payType === 'credit' ? '挂账未结' : '现结已付'),
+        o.operator
+      ]);
+    });
+    const csv = '\uFEFF' + rows.map(r => r.map(v => `"${String(v).replace(/"/g, '""')}"`).join(',')).join('\r\n');
+    const blob = new Blob([csv], { type: 'text/csv;charset=utf-8;' });
+    const a = document.createElement('a');
+    a.href = URL.createObjectURL(blob);
+    a.download = '豆福记_豆制品出入库与挂账明细表_20261217.csv';
+    a.click();
+    showToast('Excel 台账表格已导出下载！');
+  }
+
+  function renderAll() {
+    renderMobile();
+    renderPc();
+  }
+
+  document.getElementById('modalMask').addEventListener('click', function(e) {
+    if (e.target === this) closeModal();
+  });
+
+  renderAll();
+</script>
+</body>
+</html>
